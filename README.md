@@ -163,32 +163,22 @@ command = [
 reel-maker/
 │
 ├── agents/
-│   ├── script_generator.py
+│   ├── script_maker.py
 │   ├── image_generator.py
-│   ├── audio_generator.py
-│
-├── outputs/
-│   ├── scene_1.png
-│   ├── voice.wav
-│   ├── subtitles.srt
-│   └── output.mp4
-│
-├── utils/
-│   ├── ffmpeg_utils.py
-│   └── subtitle_utils.py
+│   ├── supervisor.py
+|   ├── aggregator.py
+|
+├── config/
+│   ├── custom_printer.py
+│   ├── llm_config.py
 │
 └── main.py
+└── graph.py
+└── requirements.py
+└── constants.py
+└── ui.py
+
 ```
-
----
-
-## 🔥 Future Enhancements
-
-* 🎥 Zoom / Pan (Ken Burns effect)
-* 🎯 Word-by-word subtitles (viral style)
-* 🎬 Scene transitions
-* 🎵 Background music sync
-* 📊 Auto content optimization (hooks, retention)
 
 ---
 
