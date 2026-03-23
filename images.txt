@@ -1,0 +1,11 @@
+file 'outputs/scene_1.png'
+duration 3
+file 'outputs/scene_2.png'
+duration 3
+file 'outputs/scene_3.png'
+duration 3
+file 'outputs/scene_4.png'
+duration 3
+file 'outputs/scene_5.png'
+duration 3
+file 'outputs/scene_5.png'
