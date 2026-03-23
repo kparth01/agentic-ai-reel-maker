@@ -1,157 +1,97 @@
-1. Ollama (Script + Scenes)
+# 🎬 AI Reels Generator Agent (Fully Local)
 
-Use Python to call Ollama
+Generate Instagram Reels / TikTok-style videos **end-to-end locally** using AI — from prompt → script → visuals → voice → subtitles → final video.
 
-How:
+---
 
-REST API (http://localhost:11434)
+## 🚀 Overview
 
-Or Python client
+This project builds a **fully automated AI pipeline** that converts a simple text prompt into a **short-form vertical video (Reel)**.
 
-import requests
+### 💡 Example Flow
 
-res = requests.post("http://localhost:11434/api/generate", json={
-    "model": "llama3",
-    "prompt": "Create a 30 sec Instagram reel script about investing"
-})
+```
+User Prompt
+   ↓
+LLM (Script + Scenes)
+   ↓
+Scene Planner
+   ↓
+Image Generation
+   ↓
+Voice Generation
+   ↓
+Subtitles
+   ↓
+Video Stitching
+   ↓
+Final Reel 🎬
+```
 
-script = res.json()["response"]
-🎞️ 2. Scene Planner
+---
 
-Pure Python logic
+## 🧠 Features
 
-What you do:
-
-Parse LLM output
-
-Convert into structured JSON
-
-scenes = [
-    {"text": "Most people invest wrong...", "duration": 4},
-    {"text": "They follow hype...", "duration": 4},
-]
-
-👉 No external dependency needed
-
-🎨 3. Image Generation
-
-Use Stable Diffusion via Python
-
-Option A (recommended):
-
-diffusers library
-
-from diffusers import StableDiffusionPipeline
-import torch
-
-pipe = StableDiffusionPipeline.from_pretrained("runwayml/stable-diffusion-v1-5")
-pipe = pipe.to("mps")  # for Mac
-
-image = pipe("a cinematic shot of a trader stressed").images[0]
-image.save("scene1.png")
-🎙️ 4. Voice Generation
-
-Use Coqui TTS
-
-from TTS.api import TTS
-
-tts = TTS(model_name="tts_models/en/ljspeech/tacotron2-DDC")
-tts.tts_to_file(text=script, file_path="voice.wav")
-📝 5. Subtitles Generator
-
-Python string processing
-
-subtitles = script.split(".")
-
-OR generate timestamps if needed
-
-👉 You can also create .srt files in Python
-
-🎬 6. Video Stitching
-
-Use FFmpeg via Python
-
-Option A: subprocess
-import subprocess
-
-subprocess.run([
-    "ffmpeg",
-    "-r", "1",
-    "-i", "scene%d.png",
-    "-i", "voice.wav",
-    "-vf", "scale=1080:1920",
-    "-pix_fmt", "yuv420p",
-    "output.mp4"
-])
-Option B (cleaner):
-
-Use Python wrapper:
-
-moviepy
-
-from moviepy.editor import *
-
-clip = ImageSequenceClip(["scene1.png", "scene2.png"], fps=1)
-audio = AudioFileClip("voice.wav")
-
-final = clip.set_audio(audio)
-final.write_videofile("reel.mp4")
-🔁 Final Architecture in Python
-def generate_reel(prompt):
-    script = generate_script(prompt)        # Ollama
-    scenes = plan_scenes(script)            # Python logic
-    images = generate_images(scenes)        # Diffusers
-    audio = generate_voice(script)          # Coqui TTS
-    subtitles = generate_subtitles(script)  # Python
-    video = stitch_video(images, audio)     # FFmpeg/MoviePy
-
-    return video
-🚀 Optional (But Powerful)
-Add Agent Framework:
-
-LangChain / LangGraph
-
-Add API Layer:
-
-FastAPI
-
-@app.post("/generate-reel")
-def create_reel(prompt: str):
-    return generate_reel(prompt)
-🧠 Final Verdict
-✅ YES — 100% Python
-
-You can build:
-
-Fully local
-
-Fully automated
-
-Production-ready system
-
-💡 Real Insight (important)
-
-Python is doing:
-
-Orchestration 🧠
-
-Glue between tools 🔗
-
-Automation ⚙️
-
-While actual heavy lifting is done by:
-
-Models (Ollama, Stable Diffusion, TTS)
-
-FFmpeg
+* ✅ Prompt → Script generation (LLM)
+* 🎞️ Scene breakdown generation
+* 🎨 AI-generated visuals (Stable Diffusion)
+* 🎙️ Voiceover generation (TTS)
+* 🎬 Video stitching (FFmpeg)
+* 📱 Reels-ready format (9:16)
 
 
+---
 
-Output:
+## ⚙️ Tech Stack
+
+* Python 3.10+
+* OpenAI (LLM)
+* Diffusers (Stable Diffusion)
+* Coqui TTS
+* FFmpeg
+
+---
+
+## 📦 Installation
+
+### 1. Create Environment (Recommended)
+
+```bash
+conda create -n python310 python=3.10
+conda activate python310
+```
+
+---
+
+### 2. Install Dependencies
+
+```bash
+pip install torch==2.2.2 \
+            diffusers==0.25.0 \
+            transformers==4.38.2 \
+            huggingface_hub==0.19.4 \
+            torchaudio \
+            TTS \
+            moviepy \
+            pysrt
+```
+
+---
+
+### 3. Install FFmpeg
+
+```bash
+brew install ffmpeg
+```
+
+---
+
+## 🧪 Usage
+
+### Step 1: Generate Script & Scenes
 
 ```json
-
-response: {
+reel_content: {
     "hook": "Unlock the secrets to smart investing in just 30 seconds!",
     "short_script": "Are you ready to make your money work for you? Investing doesn't have to be intimidating! Start by setting clear goals, whether it's saving for a house, retirement, or just growing your wealth. Diversify your portfolio to minimize risk – think stocks, bonds, and real estate! And remember, consistency is key. Regular investments can lead to significant growth over time. So, take that first step today and start your investment journey!",
     "scene_breakdown": [
@@ -166,6 +106,102 @@ response: {
     "captions": "Ready to take control of your financial future? 💰 Investing can seem daunting, but with the right strategies, anyone can start! Set your goals, diversify your portfolio, and invest consistently. Your future self will thank you! #InvestSmart #WealthBuilding",
     "hashtags": ["#Investing", "#FinancialFreedom", "#WealthManagement", "#SmartInvesting", "#InvestmentTips"]
 }
+```
 
+---
+
+### Step 2: Generate Images
+
+```python
+images = create_images(scene_breakdown)
+```
+
+---
+
+### Step 3: Generate Audio
+
+```python
+generate_audio(script)
+```
+---
+
+### Step 4: Create Video
+
+```python
+create_video(image_data, audio_path)
+```
+
+---
+
+## 🎬 FFmpeg Integration
+
+### Example Command (Python)
+
+```python
+command = [
+    "ffmpeg",
+    "-y",
+    "-f", "concat",
+    "-safe", "0",
+    "-i", "images.txt",
+    "-i", "audio.wav",
+    "-vf", "scale=1080:1920",
+    "-vsync", "vfr",
+    "-pix_fmt", "yuv420p",
+    "-c:v", "libx264",
+    "-c:a", "aac",
+    "-shortest",
+    "output.mp4"
+]
+```
+
+---
+
+## 📁 Project Structure
 
 ```
+reel-maker/
+│
+├── agents/
+│   ├── script_generator.py
+│   ├── image_generator.py
+│   ├── audio_generator.py
+│
+├── outputs/
+│   ├── scene_1.png
+│   ├── voice.wav
+│   ├── subtitles.srt
+│   └── output.mp4
+│
+├── utils/
+│   ├── ffmpeg_utils.py
+│   └── subtitle_utils.py
+│
+└── main.py
+```
+
+---
+
+## 🔥 Future Enhancements
+
+* 🎥 Zoom / Pan (Ken Burns effect)
+* 🎯 Word-by-word subtitles (viral style)
+* 🎬 Scene transitions
+* 🎵 Background music sync
+* 📊 Auto content optimization (hooks, retention)
+
+---
+
+## 📌 Key Insight
+
+This system does NOT generate real video frames.
+
+👉 It creates:
+
+> **AI-generated images + audio = video illusion**
+
+Which is:
+
+* Faster ⚡
+* Fully local 💻
+* Highly scalable 🚀
